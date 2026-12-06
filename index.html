@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Anvar Bakery — Kuryer Paneli</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --primary: #2563eb; --bg: #f1f5f9; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header { background: #1d4ed8; color: #fff; padding: 15px 18px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.08rem; }
+    .btn-top { background: rgba(255,255,255,0.2); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .cash-bar { background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 11px 14px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; }
+
+    .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+    .tab { flex: 1; text-align: center; padding: 9px 0; font-size: 0.84rem; font-weight: 700; color: var(--muted); border-radius: 8px; cursor: pointer; }
+    .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* Reys yig'ish paneli */
+    .batch-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .batch-title { font-weight: 800; color: #b45309; font-size: 0.95rem; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .batch-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #fde68a; font-size: 0.92rem; }
+    .btn-collect-all { width: 100%; background: #d97706; color: white; border: none; padding: 13px; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-bottom: 14px; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25); }
+    .btn-depart { width: 100%; background: #2563eb; color: white; border: none; padding: 11px; border-radius: 9px; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 10px; }
+
+    .card { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); padding: 14px; margin-bottom: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+    .tag { font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #dbeafe; color: #1e40af; }
+    .tag-COLLECTING { background: #fef3c7; color: #92400e; }
+    .tag-ON_WAY { background: #e0e7ff; color: #3730a3; }
+
+    .quick-links { display: flex; gap: 8px; margin: 10px 0; }
+    .q-btn { flex: 1; text-align: center; text-decoration: none; padding: 9px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-done { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; color: white; background: #16a34a; margin-top: 6px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🚚 Kuryer (Labzak)</h1>
+    <button class="btn-top" onclick="fetchOrders()">🔄 Yangilash</button>
+  </header>
+
+  <div class="container">
+    <div class="cash-bar">
+      <span>💵 Bugun yig'ilgan naqd pul:</span>
+      <span id="cash-total">0 so'm</span>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tab-new" onclick="switchTab('new')">🆕 Yangi (<span id="cnt-new">0</span>)</div>
+      <div class="tab" id="tab-active" onclick="switchTab('active')">🚚 Yig'ilgan / Yo'lda (<span id="cnt-act">0</span>)</div>
+    </div>
+
+    <!-- 1. YANGI KELGAN BUYURTMALAR -->
+    <div id="sec-new">
+      <button class="btn-collect-all hidden" id="btn-start-collect" onclick="collectBatch()">
+        📦 Barcha yangi buyurtmalarni yig'ish
+      </button>
+      <div id="new-orders-list">Yuklanmoqda...</div>
+    </div>
+
+    <!-- 2. YIG'ILGAN VA YO'LDAGI REYS -->
+    <div id="sec-active" class="hidden">
+      <!-- Jami yig'iladigan mahsulotlar jadvali -->
+      <div class="batch-box hidden" id="batch-summary-box">
+        <div class="batch-title">
+          <span>📋 JAMI YIG'ILADIGAN MAHSULOTLAR:</span>
+          <span id="batch-order-count"></span>
+        </div>
+        <div id="batch-items-list"></div>
+        <button class="btn-depart hidden" id="btn-depart-all" onclick="departAll()">🚀 Hammasini oldim — Yo'lga chiqdim</button>
+      </div>
+
+      <div id="active-orders-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://SIZNING-SERVER.onrender.com"; // Backend ulanganda o'zgartiriladi
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
+
+    const tgUser = tg?.initDataUnsafe?.user || {};
+    const courierId = tgUser.id || 0;
+    const courierName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Kuryer";
+
+    let orders = [];
+
+    async function fetchOrders() {
+      try {
+        const res = await fetch(`${API_URL}/api/orders?role=courier&user_id=${courierId}`);
+        const data = await res.json();
+        orders = data.orders || [];
+      } catch (e) {}
+      renderAll();
+    }
+
+    function renderAll() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const cash = orders
+        .filter(o => o.status === "DELIVERED" && (o.created_at || "").startsWith(todayStr))
+        .reduce((s, o) => s + o.total_amount, 0);
+      document.getElementById("cash-total").innerText = cash.toLocaleString() + " so'm";
+
+      const newOrders = orders.filter(o => o.status === "NEW");
+      const activeOrders = orders.filter(o => o.status === "COLLECTING" || o.status === "ON_WAY");
+
+      document.getElementById("cnt-new").innerText = newOrders.length;
+      document.getElementById("cnt-act").innerText = activeOrders.length;
+
+      // 1. Yangi buyurtmalar ro'yxati
+      const btnCollect = document.getElementById("btn-start-collect");
+      btnCollect.classList.toggle("hidden", newOrders.length === 0);
+      btnCollect.innerText = `📦 Barcha (${newOrders.length} ta) buyurtmani yig'ish`;
+
+      const newBox = document.getElementById("new-orders-list");
+      newBox.innerHTML = newOrders.length === 0
+        ? `<div style="text-align:center; padding:40px; color:var(--muted);">Hozircha yangi buyurtmalar yo'q.</div>`
+        : newOrders.map(o => renderOrderCard(o, false)).join("");
+
+      // 2. Yig'ilayotgan mahsulotlar jami yig'indisi
+      const collectingOrders = activeOrders.filter(o => o.status === "COLLECTING");
+      const summaryBox = document.getElementById("batch-summary-box");
+
+      if (activeOrders.length > 0) {
+        summaryBox.classList.remove("hidden");
+        document.getElementById("batch-order-count").innerText = `${activeOrders.length} ta buyurtma`;
+
+        // Barcha faol buyurtmalardagi mahsulotlarni qo'shib chiqish
+        const totalsMap = {};
+        activeOrders.forEach(o => {
+          let parsed = [];
+          try { parsed = typeof o.items_json === "string" ? JSON.parse(o.items_json) : (o.items_json || []); } catch (e) {}
+          parsed.forEach(it => {
+            totalsMap[it.name] = (totalsMap[it.name] || 0) + Number(it.qty || 0);
+          });
+        });
+
+        const entries = Object.entries(totalsMap);
+        document.getElementById("batch-items-list").innerHTML = entries.length > 0
+          ? entries.map(([name, qty]) => `<div class="batch-item"><span>🥖 ${name}</span><b>${qty} ta</b></div>`).join("")
+          : `<div style="font-size:0.85rem; color:var(--muted);">Mahsulotlar ro'yxati</div>`;
+
+        document.getElementById("btn-depart-all").classList.toggle("hidden", collectingOrders.length === 0);
+      } else {
+        summaryBox.classList.add("hidden");
+      }
+
+      const actBox = document.getElementById("active-orders-list");
+      actBox.innerHTML = activeOrders.length === 0
+        ? `<div style="text-align:center; padding:40px; color:var(--muted);">Faol reysda buyurtmalar yo'q.</div>`
+        : activeOrders.map(o => renderOrderCard(o, true)).join("");
+    }
+
+    function renderOrderCard(o, showDeliverBtn) {
+      const mapUrl = (o.lat && o.lng)
+        ? `https://yandex.uz/maps/?pt=${o.lng},${o.lat}&z=16&l=map`
+        : `https://yandex.uz/maps/?text=${encodeURIComponent("Toshkent, " + o.address)}`;
+
+      const statusText = o.status === "NEW" ? "🆕 Yangi" : (o.status === "COLLECTING" ? "📦 Yig'ilmoqda" : "🚚 Yo'lda");
+
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div><b>№${o.id}</b> — ${o.client_name}</div>
+            <span class="tag tag-${o.status}">${statusText}</span>
+          </div>
+          <div style="font-size:0.86rem; margin-bottom:6px;">📍 <b>Manzil:</b> ${o.address}</div>
+          <div style="font-size:0.85rem; white-space:pre-line; background:#f8fafc; padding:8px; border-radius:8px; margin-bottom:8px;">${o.items_text}</div>
+          <div style="font-size:0.98rem; font-weight:800; color:#16a34a;">
+            💵 Naqd olinadi: ${Number(o.total_amount).toLocaleString()} so'm
+          </div>
+          <div class="quick-links">
+            <a class="q-btn" href="tel:${o.phone}">📞 Qo'ng'iroq</a>
+            <a class="q-btn" href="${mapUrl}" target="_blank">🗺 Xarita</a>
+          </div>
+          ${showDeliverBtn ? `<button class="btn-done" onclick="markDelivered(${o.id}, ${o.total_amount})">✅ Topshirildi (${Number(o.total_amount).toLocaleString()} so'm olindi)</button>` : ""}
+        </div>
+      `;
+    }
+
+    async function collectBatch() {
+      await fetch(`${API_URL}/api/courier/batch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "COLLECT", courier_id: courierId, courier_name: courierName })
+      });
+      await fetchOrders();
+      switchTab("active");
+    }
+
+    async function departAll() {
+      await fetch(`${API_URL}/api/courier/batch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "ON_WAY", courier_id: courierId, courier_name: courierName })
+      });
+      await fetchOrders();
+    }
+
+    async function markDelivered(orderId, sum) {
+      if (!confirm(`Buyurtma №${orderId} topshirildimi va ${Number(sum).toLocaleString()} so'm naqd pul olindimi?`)) return;
+      await fetch(`${API_URL}/api/orders/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId, status: "DELIVERED", courier_id: courierId, courier_name: courierName })
+      });
+      fetchOrders();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-new").classList.toggle("active", tab === "new");
+      document.getElementById("tab-active").classList.toggle("active", tab === "active");
+      document.getElementById("sec-new").classList.toggle("hidden", tab !== "new");
+      document.getElementById("sec-active").classList.toggle("hidden", tab !== "active");
+    }
+
+    fetchOrders();
+    setInterval(fetchOrders, 15000);
+  </script>
+</body>
+</html>
