@@ -3,255 +3,192 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Anvar Bakery — Kuryer Paneli</title>
+  <title>Anvar Bakery — Kuryer</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --primary: #2563eb; --bg: #f1f5f9; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    :root { --primary: #0f172a; --accent: #d97706; --bg: #f1f5f9; --card: #fff; --border: #cbd5e1; --success: #16a34a; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-
-    header { background: #1d4ed8; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; }
+    body { background: var(--bg); color: #1e293b; padding-bottom: 30px; }
+    header { background: var(--primary); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
     header h1 { font-size: 1.05rem; }
-    .btn-top { background: rgba(255,255,255,0.2); color: white; border: none; padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .container { padding: 12px; max-width: 650px; margin: 0 auto; }
 
-    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
-    .cash-bar { background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 11px 14px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.88rem; }
-    .btn-z-close { width: 100%; background: #0f172a; color: white; border: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-bottom: 12px; }
+    .summary-card { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .batch-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn { flex: 1; padding: 11px; border-radius: 10px; border: none; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .btn-collect { background: #f59e0b; color: #fff; }
+    .btn-way { background: #2563eb; color: #fff; }
+    .btn-done { background: var(--success); color: #fff; }
+    .btn-transfer { background: #f1f5f9; color: #0f172a; border: 1px solid var(--border); }
+    .btn-z { background: var(--primary); color: #fff; width: 100%; margin-top: 8px; }
 
-    .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 3px; margin-bottom: 14px; }
-    .tab { flex: 1; text-align: center; padding: 9px 0; font-size: 0.8rem; font-weight: 700; color: var(--muted); border-radius: 8px; cursor: pointer; }
-    .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-
-    .batch-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-    .batch-title { font-weight: 800; color: #b45309; font-size: 0.9rem; margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .batch-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #fde68a; font-size: 0.92rem; }
-    .btn-collect-all { width: 100%; background: #d97706; color: white; border: none; padding: 13px; border-radius: 10px; font-weight: 800; font-size: 0.94rem; cursor: pointer; margin-bottom: 14px; }
-    .btn-depart { width: 100%; background: #2563eb; color: white; border: none; padding: 11px; border-radius: 9px; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 10px; }
-
-    .card { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); padding: 14px; margin-bottom: 12px; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 8px; }
-    .tag { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #dbeafe; color: #1e40af; }
-    .tag-COLLECTING { background: #fef3c7; color: #92400e; }
-    .tag-ON_WAY { background: #e0e7ff; color: #3730a3; }
-    .tag-DELIVERED { background: #dcfce7; color: #166534; }
-
-    .quick-links { display: flex; gap: 6px; margin: 10px 0; }
-    .q-btn { flex: 1; text-align: center; text-decoration: none; padding: 9px 4px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; background: #f1f5f9; color: var(--text); border: 1px solid var(--border); cursor: pointer; }
-    .q-transfer { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .btn-done { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; color: white; background: #16a34a; margin-top: 4px; }
-    .hidden { display: none !important; }
+    .card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 12px; margin-bottom: 10px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #dbeafe; color: #1e40af; }
+    .map-link { display: inline-block; margin-top: 6px; color: #2563eb; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>🚚 Kuryer (Labzak 24/7)</h1>
-    <button class="btn-top" onclick="fetchOrders()">🔄 Yangilash</button>
-  </header>
+<header>
+  <h1>🚚 Kuryer Paneli</h1>
+  <span id="cash-pill" style="background:#16a34a; padding:4px 10px; border-radius:20px; font-size:0.78rem; font-weight:700;">💵 0 so'm</span>
+</header>
 
-  <div class="container">
-    <div class="cash-bar">
-      <span>💵 Yopilmagan naqd kassa:</span>
-      <span id="cash-total">0 so'm</span>
+<div class="container">
+  <div class="summary-card">
+    <div class="row-between" style="margin-bottom:6px;">
+      <b>📦 Sexdan yig'iladigan jami mahsulotlar:</b>
+      <span id="active-cnt" style="font-size:0.78rem; font-weight:700; color:#b45309;">0 ta zakaz</span>
     </div>
-    <button class="btn-z-close" onclick="closeShiftZ()">🏁 Smenani yakunlash va Z-Achot chiqarish</button>
-
-    <div class="tabs">
-      <div class="tab active" id="tab-new" onclick="switchTab('new')">🆕 Yangi (<span id="cnt-new">0</span>)</div>
-      <div class="tab" id="tab-active" onclick="switchTab('active')">🚚 Reys (<span id="cnt-act">0</span>)</div>
-      <div class="tab" id="tab-done" onclick="switchTab('done')">✅ Tarix (<span id="cnt-done">0</span>)</div>
-    </div>
-
-    <!-- 1. YANGI -->
-    <div id="sec-new">
-      <button class="btn-collect-all hidden" id="btn-start-collect" onclick="collectBatch()">📦 Barcha yangi buyurtmalarni yig'ish</button>
-      <div id="new-orders-list">Yuklanmoqda...</div>
-    </div>
-
-    <!-- 2. REYS (JAMI KERAKLI MAHSULOTLAR + YETKAZISH) -->
-    <div id="sec-active" class="hidden">
-      <div class="batch-box hidden" id="batch-summary-box">
-        <div class="batch-title">
-          <span>📋 JAMI YIG'ILADIGAN MAHSULOTLAR:</span>
-          <span id="batch-order-count"></span>
-        </div>
-        <div id="batch-items-list"></div>
-        <button class="btn-depart hidden" id="btn-depart-all" onclick="departAll()">🚀 Hammasini oldim — Yo'lga chiqdim</button>
-      </div>
-      <div id="active-orders-list"></div>
-    </div>
-
-    <!-- 3. TOPSHIRILGANLAR -->
-    <div id="sec-done" class="hidden">
-      <div id="done-orders-list"></div>
-    </div>
+    <div id="agg-products" style="font-size:0.84rem; color:#1e293b;">Hozircha yig'iladigan mahsulot yo'q.</div>
   </div>
 
-  <script>
-    const API_URL = "https://anvarbakerymain-py.onrender.com"; // Render URL manzilingizni tekshiring
-    const tg = window.Telegram?.WebApp;
-    if (tg) tg.expand();
+  <div class="batch-row">
+    <button class="btn btn-collect" onclick="batchAction('COLLECT')">📦 Hammasini yig'ish</button>
+    <button class="btn btn-way" onclick="batchAction('ON_WAY')">🚚 Yo'lga chiqdim</button>
+  </div>
 
-    const tgUser = tg?.initDataUnsafe?.user || {};
-    const courierId = tgUser.id || 0;
+  <div id="courier-orders-list">Yuklanmoqda...</div>
 
-    let orders = [];
+  <button class="btn btn-z" onclick="closeShiftZ()">🏁 Smenani yakunlash (Z-Achot)</button>
+</div>
 
-    async function fetchOrders() {
-      const res = await fetch(`${API_URL}/api/orders?role=courier&user_id=${courierId}`);
+<script>
+  const API_URL = "https://anvarbakerymain-py.onrender.com";
+  const ADMIN_KEY = "anvar2026secret";
+  const tg = window.Telegram?.WebApp;
+  if (tg) tg.expand();
+
+  const courierId = tg?.initDataUnsafe?.user?.id || 0;
+
+  function authHeaders(extra = {}) {
+    return {
+      "X-Admin-Key": ADMIN_KEY,
+      "X-Tg-Init-Data": tg?.initData || "",
+      ...extra
+    };
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  async function fetchOrders() {
+    try {
+      const res = await fetch(`${API_URL}/api/orders?role=courier&user_id=${courierId}`, { headers: authHeaders() });
       const data = await res.json();
-      orders = data.orders || [];
-      renderAll();
-    }
+      renderCourierOrders(data.orders || []);
+    } catch (e) {}
+  }
 
-    function renderAll() {
-      const doneOrders = orders.filter(o => o.status === "DELIVERED");
-      const openCash = doneOrders
-        .filter(o => !o.z_closed)
-        .reduce((s, o) => s + o.total_amount, 0);
-      document.getElementById("cash-total").innerText = openCash.toLocaleString() + " so'm";
+  function renderCourierOrders(orders) {
+    let deliveredCash = 0;
+    let activeOrders = [];
+    let agg = {};
 
-      const newOrders = orders.filter(o => o.status === "NEW");
-      const activeOrders = orders.filter(o => o.status === "COLLECTING" || o.status === "ON_WAY");
-
-      document.getElementById("cnt-new").innerText = newOrders.length;
-      document.getElementById("cnt-act").innerText = activeOrders.length;
-      document.getElementById("cnt-done").innerText = doneOrders.length;
-
-      const btnCollect = document.getElementById("btn-start-collect");
-      btnCollect.classList.toggle("hidden", newOrders.length === 0);
-      btnCollect.innerText = `📦 Barcha (${newOrders.length} ta) buyurtmani yig'ish`;
-
-      document.getElementById("new-orders-list").innerHTML = newOrders.length === 0
-        ? `<div style="text-align:center; padding:40px; color:var(--muted);">Yangi buyurtmalar yo'q.</div>`
-        : newOrders.map(o => renderCard(o, false, true)).join("");
-
-      const collectingOrders = activeOrders.filter(o => o.status === "COLLECTING");
-      const summaryBox = document.getElementById("batch-summary-box");
-
-      if (activeOrders.length > 0) {
-        summaryBox.classList.remove("hidden");
-        document.getElementById("batch-order-count").innerText = `${activeOrders.length} ta buyurtma`;
-
-        const totalsMap = {};
-        activeOrders.forEach(o => {
-          let parsed = [];
-          try { parsed = JSON.parse(o.items_json || "[]"); } catch (e) {}
-          parsed.forEach(it => { totalsMap[it.name] = (totalsMap[it.name] || 0) + Number(it.qty || 0); });
-        });
-
-        document.getElementById("batch-items-list").innerHTML = Object.entries(totalsMap)
-          .map(([name, qty]) => `<div class="batch-item"><span>🥖 ${name}</span><b>${qty} ta</b></div>`).join("");
-
-        document.getElementById("btn-depart-all").classList.toggle("hidden", collectingOrders.length === 0);
+    orders.forEach(o => {
+      if (o.status === "DELIVERED") {
+        deliveredCash += Number(o.total_amount);
       } else {
-        summaryBox.classList.add("hidden");
+        activeOrders.push(o);
+        try {
+          JSON.parse(o.items_json || "[]").forEach(it => {
+            agg[it.name] = (agg[it.name] || 0) + Number(it.qty);
+          });
+        } catch (e) {}
       }
+    });
 
-      document.getElementById("active-orders-list").innerHTML = activeOrders.length === 0
-        ? `<div style="text-align:center; padding:40px; color:var(--muted);">Faol reysda buyurtmalar yo'q.</div>`
-        : activeOrders.map(o => renderCard(o, true, true)).join("");
+    document.getElementById("cash-pill").innerText = `💵 ${deliveredCash.toLocaleString()} so'm`;
+    document.getElementById("active-cnt").innerText = `${activeOrders.length} ta zakaz`;
 
-      document.getElementById("done-orders-list").innerHTML = doneOrders.length === 0
-        ? `<div style="text-align:center; padding:40px; color:var(--muted);">Topshirilgan buyurtmalar yo'q.</div>`
-        : doneOrders.map(o => renderCard(o, false, false)).join("");
+    const aggEntries = Object.entries(agg);
+    document.getElementById("agg-products").innerHTML = aggEntries.length
+      ? aggEntries.map(([name, qty]) => `• <b>${esc(name)}</b>: ${qty} ta`).join("<br>")
+      : "Hozircha yig'iladigan mahsulot yo'q.";
+
+    const list = document.getElementById("courier-orders-list");
+    if (!orders.length) {
+      list.innerHTML = `<div style="text-align:center; padding:35px; color:#64748b;">Sizning smenangizda faol buyurtmalar yo'q.</div>`;
+      return;
     }
 
-    function renderCard(o, showDeliverBtn, allowTransfer) {
+    list.innerHTML = orders.map(o => {
       const mapUrl = (o.lat && o.lng)
-        ? `https://yandex.uz/maps/?pt=${o.lng},${o.lat}&z=16&l=map`
-        : `https://yandex.uz/maps/?text=${encodeURIComponent("Toshkent, " + o.address)}`;
-
-      const statusLabels = { NEW: "🆕 Yangi", COLLECTING: "📦 Yig'ilmoqda", ON_WAY: "🚚 Yo'lda", DELIVERED: "✅ Topshirildi" };
-      const transferBtn = allowTransfer
-        ? `<button class="q-btn q-transfer" onclick="transferOrder(${o.id})">🔄 Sherikka uzatish</button>`
-        : "";
+        ? `https://maps.google.com/?q=${o.lat},${o.lng}`
+        : `https://maps.google.com/?q=${encodeURIComponent(o.address + " Toshkent")}`;
+      const isDelivered = o.status === "DELIVERED";
 
       return `
-        <div class="card">
-          <div class="card-top">
-            <div><b>№${o.id}</b> — ${o.client_name}</div>
-            <span class="tag tag-${o.status}">${statusLabels[o.status] || o.status}</span>
+        <div class="card" style="${isDelivered ? "opacity:0.65;" : ""}">
+          <div class="row-between" style="margin-bottom:6px; border-bottom:1px dashed var(--border); padding-bottom:6px;">
+            <b>№${o.id} • ${esc(o.client_name)}</b>
+            <span class="badge">${o.status}</span>
           </div>
-          <div style="font-size:0.85rem; margin-bottom:6px;">📍 <b>Manzil:</b> ${o.address}</div>
-          <div style="font-size:0.84rem; white-space:pre-line; background:#f8fafc; padding:8px; border-radius:8px; margin-bottom:8px;">${o.items_text}</div>
-          <div style="font-size:0.96rem; font-weight:800; color:#16a34a;">💵 Naqd: ${Number(o.total_amount).toLocaleString()} so'm</div>
-          <div class="quick-links">
-            <a class="q-btn" href="tel:${o.phone}">📞 Tel</a>
-            <a class="q-btn" href="${mapUrl}" target="_blank">🗺 Xarita</a>
-            ${transferBtn}
+          <div style="font-size:0.82rem; margin-bottom:6px;">
+            📞 <a href="tel:${esc(o.phone)}" style="color:#0f172a; font-weight:700;">${esc(o.phone)}</a><br>
+            📍 ${esc(o.address)}<br>
+            <a href="${mapUrl}" target="_blank" class="map-link">🗺 Xaritada ochish (Navigator)</a>
           </div>
-          ${showDeliverBtn ? `<button class="btn-done" onclick="markDelivered(${o.id}, ${o.total_amount})">✅ Topshirildi (${Number(o.total_amount).toLocaleString()} so'm olindi)</button>` : ""}
+          <div style="background:#f8fafc; padding:8px; border-radius:8px; font-size:0.84rem; white-space:pre-line; margin-bottom:8px;">${esc(o.items_text)}</div>
+          <div class="row-between" style="margin-bottom:8px;">
+            <b style="color:#b45309;">💵 Naqd: ${Number(o.total_amount).toLocaleString()} so'm</b>
+            <span style="font-size:0.75rem; color:#64748b;">${esc(o.created_at)}</span>
+          </div>
+          ${!isDelivered ? `
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-done" onclick="markDelivered(${o.id})">✅ Topshirildi</button>
+              <button class="btn btn-transfer" onclick="transferOrder(${o.id})">🔄 Sherigimga uzatish</button>
+            </div>
+          ` : ""}
         </div>
       `;
-    }
+    }).join("");
+  }
 
-    async function transferOrder(orderId) {
-      if (!confirm(`Buyurtma №${orderId} ni narigi smena kuryeriga uzatasizmi?`)) return;
-      const res = await fetch(`${API_URL}/api/orders/transfer`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order_id: orderId, from_courier_id: courierId })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        alert(`✅ Buyurtma ${data.target_name} ga uzatildi!`);
-        fetchOrders();
-      }
-    }
-
-    async function collectBatch() {
-      await fetch(`${API_URL}/api/courier/batch`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "COLLECT", courier_id: courierId })
-      });
-      await fetchOrders();
-      switchTab("active");
-    }
-
-    async function departAll() {
-      await fetch(`${API_URL}/api/courier/batch`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "ON_WAY", courier_id: courierId })
-      });
-      await fetchOrders();
-    }
-
-    async function markDelivered(orderId, sum) {
-      if (!confirm(`Buyurtma №${orderId} topshirildimi va ${Number(sum).toLocaleString()} so'm naqd olindimi?`)) return;
-      await fetch(`${API_URL}/api/orders/status`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order_id: orderId, status: "DELIVERED" })
-      });
-      fetchOrders();
-    }
-
-    async function closeShiftZ() {
-      if (!confirm("Smenani yakunlab, Bosh Adminga Z-Achot yuborasizmi?")) return;
-      const res = await fetch(`${API_URL}/api/courier/z-close`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courier_id: courierId })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        alert("✅ Z-Achot yopildi va Telegram orqali Bosh Adminga yuborildi!");
-        fetchOrders();
-      }
-    }
-
-    function switchTab(tab) {
-      ["new", "active", "done"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
-        document.getElementById(`sec-${t}`).classList.toggle("hidden", t !== tab);
-      });
-    }
-
+  async function batchAction(action) {
+    await fetch(`${API_URL}/api/courier/batch`, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ action, courier_id: courierId })
+    });
     fetchOrders();
-    setInterval(fetchOrders, 15000);
-  </script>
+  }
+
+  async function markDelivered(id) {
+    await fetch(`${API_URL}/api/orders/status`, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ order_id: id, status: "DELIVERED" })
+    });
+    fetchOrders();
+  }
+
+  async function transferOrder(id) {
+    if (!confirm(`Buyurtma №${id} ni keyingi smena kuryeriga uzatasizmi?`)) return;
+    await fetch(`${API_URL}/api/orders/transfer`, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ order_id: id, from_courier_id: courierId })
+    });
+    fetchOrders();
+  }
+
+  async function closeShiftZ() {
+    if (!confirm("Smenani yakunlab, Z-Achot hisobotini Adminga yuborasizmi?")) return;
+    const res = await fetch(`${API_URL}/api/courier/z-close`, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ courier_id: courierId })
+    });
+    const data = await res.json();
+    alert(data.report ? data.report.replace(/<[^>]*>/g, "") : "Z-Achot yopildi!");
+    fetchOrders();
+  }
+
+  fetchOrders();
+  setInterval(fetchOrders, 4000);
+</script>
 </body>
 </html>
